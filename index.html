@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>Radio Fruscio</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='2' y='8' width='28' height='20' rx='4' fill='%238a5a2e'/%3E%3Ccircle cx='11' cy='18' r='6' fill='%23ffe9b0'/%3E%3Cpath d='M20 14h6M20 18h6M20 22h6' stroke='%23ffe9b0' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Audiowide&family=Josefin+Sans:wght@400;600&family=Jost:wght@400;600&family=Righteous&family=VT323&display=swap">
+
+<script>
+// =====================================================================
+//  YOUR SETTINGS - this is the only part you need to change
+// =====================================================================
+
+// The name on the front of the radio.
+const STATION_NAME = "Radio Fruscio";
+
+// Your song sheet. In Google Sheets choose File > Share > Publish to web,
+// pick "Comma-separated values (.csv)", press Publish, and paste the link
+// between the quotes.
+const SONG_SHEET_LINK = "";
+
+// Songs to use until the sheet is connected, or if it can't be reached.
+const BACKUP_SONGS = [
+  { link: "https://youtu.be/ezBvBgcMzFk", artist: "Klaus Flouride", title: "Eclipse (Blue-White)", year: "1988", country: "USA", genre: "", night: "", note: "Klaus Flouride is best known as the bassist of Dead Kennedys." },
+  { link: "https://www.youtube.com/watch?v=pLL0NIluxSg", artist: "Anemone", title: "Dreaming Dream", year: "1986", country: "Japan", genre: "Jazz", night: "Post-punk", note: "Their only release was the self-titled 12\" vinyl in Oct. 1986.", level: "" },
+  { link: "https://www.youtube.com/watch?v=ZZcuSBouhVA", artist: "Miles Davis", title: "Freddie Freeloader", year: "1959", country: "USA", genre: "Jazz", night: "Rainy Sunday", note: "The second track on \"Kind of Blue\".", level: "" },
+  { link: "https://www.youtube.com/watch?v=u6j6Zk945ZY", artist: "Ramsey Lewis Trio", title: "Summer Breeze", year: "1973", country: "USA", genre: "Jazz", night: "Late Night", note: "\"Summer Breeze\" is a 1972 soft rock hit by Seals & Crofts.", level: "" },
+  { link: "https://www.youtube.com/watch?v=ig34oAcbw5Y", artist: "Elizeth Cardoso", title: "Projeção", year: "1960", country: "Brazil", genre: "Samba", night: "Late Night", note: "By the end of her life, she had released well over 40 albums in Brazil, Portugal and other countries.", level: "" },
+  { link: "https://www.youtube.com/watch?v=BXbsO6rO8DQ", artist: "Semiramis Pekkan", title: "Dert Ortağım", year: "1971", country: "Türkiye", genre: "Turkish Pop", night: "Late Night", note: "Semiramis Pekkan is a Turkish film actress and pop singer (born September 30, 1948, in Istanbul.", level: "" },
+  { link: "https://www.youtube.com/watch?v=K8fTlX5QcfM", artist: "Semi-Colon", title: "Slim Fit Maggie", year: "1974", country: "Nigeria", genre: "Rock", night: "Rainy Sunday", note: "The group blended Afrobeat, Afro-rock, Cuban rhythms, and psychedelic guitar on tracks like \"Nekwaha Semi-Colon\" and \"Slim Fit Maggie\".", level: "" },
+];
+
+// Backdrops for your themed nights. The radio picks one when a night's name
+// contains one of these words. Choices: "rain", "stars" or "hills".
+const BACKDROPS = {
+  rain: "rain", storm: "rain",
+  "late night": "stars", midnight: "stars", moon: "stars", star: "stars",
+  kiwi: "hills", dusk: "hills", sunset: "hills", country: "hills"
+};
+
+// =====================================================================
+//  END OF YOUR SETTINGS
+// =====================================================================
+</script>
+
+<style>
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; background: var(--page); color: #f4ead0; font-family: var(--font); padding: 32px 12px; }
+button { font-family: inherit; cursor: pointer; }
+button:focus-visible, a:focus-visible, .knob:focus-visible { outline: 3px solid #ff7a1a; outline-offset: 4px; }
+[hidden] { display: none !important; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.wrap { max-width: 680px; margin: 0 auto; display: flex; flex-direction: column; align-items: center; gap: 20px; }
+.cabinet { width: 100%; padding: 18px; border-radius: var(--cabRadius); background: var(--cabinet); box-shadow: 0 12px 30px #000000a0; }
+.face { padding: var(--facePad); border-radius: var(--faceRadius); background: var(--face); color: var(--faceText); display: flex; flex-direction: column; align-items: center; gap: 20px; }
+h1 { margin: 0; font-size: 22px; font-weight: 600; letter-spacing: 6px; text-align: center; text-transform: uppercase; overflow-wrap: anywhere; }
+h2 { margin: 12px 0 0; font-size: 18px; letter-spacing: 3px; }
+
+/* The tuning display */
+.glass { width: 100%; padding: 14px 14px 10px; background: var(--glass); color: var(--ink); border: 6px solid var(--trim); border-radius: var(--glassRadius); box-shadow: inset 0 0 24px var(--glow); text-align: center; }
+.glass.off { filter: brightness(.72) saturate(.7); }
+.glass.warming { animation: warm 2.6s ease-out; }
+@keyframes warm { 0% { filter: brightness(.35) saturate(.4); } 20% { filter: brightness(.55) saturate(.6); } 26% { filter: brightness(.42) saturate(.5); } 70% { filter: brightness(1.12); } 100% { filter: none; } }
+.mode { font-size: var(--small); font-weight: var(--thin); letter-spacing: 5px; }
+.scale { position: relative; height: 92px; margin-top: 8px; }
+.rule { position: absolute; left: 0; right: 0; top: 40px; height: 10px; border-bottom: 2px solid var(--ink); background: repeating-linear-gradient(90deg, var(--ink) 0 1px, transparent 1px 10px); }
+.mark { position: absolute; transform: translateX(-50%); font-size: var(--tiny); font-weight: var(--thin); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mark.on { font-weight: 700; color: var(--on); }
+.needle { position: absolute; top: 30px; height: 30px; width: 2px; margin-left: -1px; background: var(--needle); box-shadow: 0 0 6px var(--needle); transition: left .2s; }
+.title { overflow: hidden; white-space: nowrap; font-size: 34px; font-weight: var(--thin); line-height: 1.3; }
+.title span { display: inline-block; }
+.title.artist { min-height: 1.3em; font-size: 24px; }
+.summary { margin-top: 8px; padding-top: 6px; border-top: 1px solid var(--ink); font-size: 18px; font-weight: 600; letter-spacing: 2px; }
+.nearest { margin-top: 8px; min-height: 44px; padding: 6px 14px; background: transparent; color: var(--ink); border: 2px solid var(--ink); border-radius: 6px; font-size: 16px; font-weight: 600; }
+
+/* Genre / Decade / Region / Nights / Random */
+.keys { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--k-gap); }
+.key { width: var(--k-w); height: var(--k-h); display: flex; flex-direction: column; align-items: center; justify-content: var(--k-place); gap: 8px; padding: var(--k-pad); background: var(--k-bg); color: var(--k-text); border: var(--k-border); border-radius: var(--k-radius); font-size: var(--k-size); font-weight: 600; letter-spacing: 1px; box-shadow: 0 6px 0 var(--k-side); }
+.keys.five { gap: 12px min(var(--k-gap), 10px); }
+.keys.five .key { width: var(--k-w5); }
+.key i { width: var(--k-lampW); max-width: 80%; height: var(--k-lampH); border-radius: var(--k-lampR); background: var(--k-lampOff); }
+.key[aria-pressed=true], .key:active { box-shadow: 0 1px 0 var(--k-side); transform: translateY(5px); }
+.key[aria-pressed=true] i { background: var(--k-lampOn); box-shadow: 0 0 8px var(--k-lampOn); }
+.key.random { justify-content: center; }
+
+/* Smaller buttons, in the same style */
+.row { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
+.btn { min-height: 48px; padding: 0 20px; background: var(--k-bg); color: var(--k-text); border: var(--k-smallBorder); border-radius: var(--k-smallRadius); font-size: var(--small); font-weight: 600; letter-spacing: 2px; box-shadow: 0 4px 0 var(--k-side); }
+.btn:active { box-shadow: 0 1px 0 var(--k-side); transform: translateY(3px); }
+.btn:disabled { opacity: .55; cursor: default; }
+.btn.round { width: 48px; padding: 0; border-radius: 50%; font: 24px/1 Arial, sans-serif; }
+
+/* Knobs */
+.dial { position: relative; }
+.dial .tick { position: absolute; background: #8a827a; }
+.dial .tick.on { background: var(--faceText); }
+.knob { position: absolute; border-radius: 50%; touch-action: none; cursor: grab; }
+.knob:active { cursor: grabbing; }
+.knob b { position: absolute; inset: 0; border-radius: 50%; border: 6px solid var(--knobEdge); background: var(--knob); box-shadow: 0 8px 16px #00000070; }
+.knob b::after { content: ""; position: absolute; left: 50%; top: 5%; width: 8px; margin-left: -4px; height: 26%; background: var(--pointer); }
+#tune { width: 220px; height: 200px; }
+#tune .knob { left: 30px; top: 30px; width: 160px; height: 160px; }
+#tune .tick { left: 108px; top: 6px; width: 4px; height: 14px; transform-origin: 2px 104px; }
+#vol { width: 136px; height: 128px; }
+#vol .knob { left: 20px; top: 20px; width: 96px; height: 96px; }
+#vol .tick { left: 66px; top: 4px; width: 4px; height: 10px; transform-origin: 2px 64px; }
+.volume { display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 17px; font-weight: 600; letter-spacing: 3px; text-align: center; }
+.volume > div:last-of-type { display: flex; align-items: center; gap: 14px; }
+
+.video { width: 100%; max-width: 372px; height: 216px; background: #000; border: 8px solid var(--trim); border-radius: 14px; overflow: hidden; }
+.video iframe, .video #player { display: block; width: 100%; height: 100%; border: 0; }
+
+.below { width: 100%; text-align: center; font-size: 17px; font-weight: var(--thin); }
+#note { font-style: italic; margin: 0; }
+#message { margin: 0; }
+.list { list-style: none; margin: 8px 0 0; padding: 0; }
+.list li { display: flex; justify-content: center; align-items: center; gap: 8px; }
+.list button { min-height: 44px; background: transparent; border: 0; color: #ffc46b; font-size: 17px; font-weight: var(--thin); text-align: center; overflow-wrap: anywhere; }
+.list button:hover { text-decoration: underline; }
+.list .remove { min-width: 44px; color: #f4ead0; font-family: Arial, sans-serif; }
+
+/* Themed night backdrops, behind the radio */
+#backdrop > div { position: fixed; inset: 0; z-index: -1; overflow: hidden; opacity: 0; transition: opacity 1.2s; }
+#backdrop > div.on { opacity: 1; }
+#backdrop i { position: absolute; display: block; }
+.rain { background: radial-gradient(circle at 5% 14%, #e8b66038 0 34px, transparent 60px), radial-gradient(circle at 93% 22%, #e8b66030 0 44px, transparent 70px), radial-gradient(circle at 8% 48%, #d9704a30 0 26px, transparent 52px), radial-gradient(circle at 96% 57%, #7fa6c238 0 30px, transparent 56px), radial-gradient(circle at 4% 82%, #7fa6c22e 0 40px, transparent 66px), linear-gradient(#1d2a35, #10171e); }
+.rain i { width: 2px; border-radius: 2px; background: linear-gradient(transparent, #b9d3e4); animation: fall linear infinite; }
+@keyframes fall { from { transform: translateY(-110vh); } to { transform: translateY(110vh); } }
+.stars { background: linear-gradient(#070b1c, #141b3a 70%, #1f2750); }
+.stars i { border-radius: 50%; background: #fff; animation: twinkle ease-in-out infinite alternate; }
+.stars .moon { width: 92px; height: 92px; right: 5%; top: 9%; background: radial-gradient(circle at 34% 38%, #d9d2b8 0 9px, transparent 10px), radial-gradient(circle at 62% 64%, #ddd6bd 0 13px, transparent 14px), #f3eed9; box-shadow: 0 0 60px #f3eed966; animation: none; }
+@keyframes twinkle { to { opacity: .15; } }
+.hills { background: linear-gradient(#2a2550, #7a3f63 38%, #c9694f 62%, #d98a4e); }
+.hills svg { position: absolute; left: 0; bottom: 0; width: 100%; height: 72%; }
+@media (prefers-reduced-motion: reduce) { #backdrop i { animation: none; } #backdrop > div { transition: none; } }
+
+@media (max-width: 640px) {
+  h1 { font-size: 18px; letter-spacing: 3px; }
+  .glass { padding: 12px 10px 10px; }
+  .title { font-size: 28px; }
+  .title.artist { font-size: 20px; }
+  .summary { font-size: 15px; letter-spacing: 1px; }
+  .cabinet { padding: 12px; }
+  .row { gap: 12px 8px; }
+  .btn { padding: 0 12px; letter-spacing: 1px; }
+  .keys.five .key { width: min(var(--k-w5), 30%); font-size: 14px; letter-spacing: 0; }
+}
+@media (max-width: 640px) { .round-keys .keys.five .key { width: 82px; height: 82px; font-size: 13px; } }
+@media (prefers-reduced-motion: reduce) { .glass.warming { animation: none; } .needle { transition: none; } }
+</style>
+</head>
+<body>
+<div id="backdrop" aria-hidden="true"></div>
+<div class="wrap">
+  <main class="cabinet"><div class="face">
+    <h1 id="name"></h1>
+
+    <div class="glass off" id="glass">
+      <div class="mode" id="mode"></div>
+      <div class="scale" id="scale" aria-hidden="true"></div>
+      <div class="title artist" id="artistBox"><span id="artist"></span></div>
+      <div class="title" id="titleBox"><span id="title">Loading…</span></div>
+      <button type="button" class="nearest" id="nearest" hidden></button>
+      <div class="summary" id="summary"></div>
+    </div>
+    <div class="sr" aria-live="polite" id="spoken"></div>
+
+    <div class="keys" id="keys"></div>
+
+    <div class="dial" id="tune"><div class="knob" role="slider" tabindex="0" aria-label="Tuning dial"><b></b></div></div>
+    <div class="row">
+      <button type="button" class="btn" id="left">TURN LEFT</button>
+      <button type="button" class="btn" id="right">TURN RIGHT</button>
+    </div>
+
+    <div class="volume" id="volume">
+      <div>VOLUME <span id="volNumber"></span></div>
+      <div>
+        <button type="button" class="btn round" id="quieter" aria-label="Quieter">−</button>
+        <div class="dial" id="vol"><div class="knob" role="slider" tabindex="0" aria-label="Volume"><b></b></div></div>
+        <button type="button" class="btn round" id="louder" aria-label="Louder">+</button>
+      </div>
+    </div>
+
+    <div class="video"><div id="player"></div></div>
+
+    <div class="row">
+      <button type="button" class="btn" id="play" disabled>START LISTENING</button>
+      <button type="button" class="btn" id="skip" disabled>SKIP</button>
+    </div>
+    <div class="row">
+      <button type="button" class="btn" id="fav" aria-pressed="false">♡ FAVOURITE</button>
+      <button type="button" class="btn" id="share">SHARE</button>
+      <button type="button" class="btn" id="static"></button>
+    </div>
+  </div></main>
+
+  <div class="below">
+    <p id="message" role="status"></p>
+    <p id="note"></p>
+    <section id="favBox" hidden><h2>FAVOURITES</h2><ul class="list" id="favList"></ul></section>
+    <section id="recentBox" hidden><h2>RECENTLY PLAYED</h2><ul class="list" id="recentList"></ul></section>
+  </div>
+</div>
+
+<script>
+// ---------- How each decade looks ----------
+const LOOKS = [
+{ name: '1950s', font: "'Righteous', 'Trebuchet MS', sans-serif", page: '#1c2326', cabinet: 'repeating-linear-gradient(0deg, #eef1f3 0 5px, #9fa7ac 5px 8px, #d5dadd 8px 13px)', cabRadius: '60px 60px 24px 24px', face: 'linear-gradient(#c4262e, #9c1820)', faceRadius: '44px 44px 12px 12px', facePad: '22px 14px 24px', faceText: '#fff4dc', glass: 'linear-gradient(#fffbea, #f4e6bd)', glassRadius: '40px 40px 14px 14px', glow: '#c9a86a', ink: '#3a1c14', on: '#a3121b', needle: '#c4262e', trim: '#d5dadd', button: 'linear-gradient(#fffaf0, #e3d3ae)', buttonText: '#3a1c14', buttonRadius: '12px', knob: 'radial-gradient(circle, #fffaf0 0 50%, #c9a24b 52% 57%, #e9dcc0 59%)', knobEdge: '#d5dadd', pointer: '#9c1820' },
+{ name: '1960s', font: "'Josefin Sans', 'Century Gothic', sans-serif", page: '#2b2320', cabinet: '#2f9c95', cabRadius: '48px', face: '#f3e9cf', faceRadius: '34px', facePad: '18px 14px 24px', faceText: '#2b2320', glass: '#fffaf0', glassRadius: '999px / 60px', glow: '#c9b98f', ink: '#1f4f4b', on: '#b83a0e', needle: '#e8541e', trim: '#c9ced1', button: '#4fb8b0', buttonText: '#0b1f1d', buttonRadius: '24px', knob: 'radial-gradient(circle, #f4f6f7 0 45%, #2f9c95 47% 56%, #dfe3e5 58%)', knobEdge: '#aab0b4', pointer: '#b83a0e' },
+{ name: '1970s', font: 'Jost, Futura, sans-serif', page: '#241a12', cabinet: 'repeating-linear-gradient(177deg, #5c3317 0 7px, #4a2710 7px 11px, #6b3d1c 11px 19px)', cabRadius: '14px', face: 'repeating-linear-gradient(0deg, #cfcec8 0 1px, #bdbcb5 1px 3px)', faceRadius: '4px', facePad: '18px 14px 24px', faceText: '#1b1a18', glass: '#07100f', glassRadius: '4px', glow: '#1f8a7a80', ink: '#cfe8dc', on: '#ffb347', needle: '#ff5a1f', trim: '#8d8c86', button: 'linear-gradient(#f2f2ee, #a9a9a3)', buttonText: '#1b1a18', buttonRadius: '3px', knob: 'linear-gradient(145deg, #eeeeea, #b4b4ae)', knobEdge: '#6d6c67', pointer: '#c2410c' },
+{ name: '1980s', font: "'Audiowide', 'Arial Black', sans-serif", page: '#1a0f2e', cabinet: 'linear-gradient(135deg, #c9ccd1, #777b83 50%, #b9bcc2)', cabRadius: '18px', face: 'linear-gradient(#26262c, #101014)', facePad: '18px 14px 24px', faceRadius: '8px', faceText: '#f2f2f5', glass: '#140306', glassRadius: '4px', glow: '#ff2d5580', ink: '#ff9aae', on: '#ffe14d', needle: '#35e0ff', trim: '#d5d8de', button: 'linear-gradient(#e8eaee, #9ea2aa)', buttonText: '#141418', buttonRadius: '4px', knob: 'radial-gradient(circle, #3a3a42 0 55%, #101014 57% 66%, #c9ccd1 68%)', knobEdge: '#55585f', pointer: '#ff2d55' },
+{ name: '1990s', font: "'VT323', 'Courier New', monospace", page: '#0f1216', cabinet: 'linear-gradient(135deg, #6b727b, #3a3f46 50%, #596069)', cabRadius: '70px 70px 110px 110px', face: 'linear-gradient(#4a5058, #33383f)', facePad: '22px 14px 30px', faceRadius: '50px 50px 90px 90px', faceText: '#eef2f6', glass: 'linear-gradient(#0f3f9e, #0a2a70)', glassRadius: '14px', glow: '#4da3ff', ink: '#dcecff', on: '#ffffff', needle: '#ffffff', trim: '#c3c9d0', button: 'linear-gradient(#eef1f4, #a9b0b8)', buttonText: '#14181d', buttonRadius: '999px', knob: 'linear-gradient(145deg, #f1f4f7, #9aa2ab)', knobEdge: '#22262b', pointer: '#1f6fe0' }
+];
+const KEYS = [
+{ w: '122px', h: '64px', gap: '12px', pad: '0', radius: '18px', bg: 'linear-gradient(#fffaf0, #e3d3ae)', text: '#3a1c14', border: '5px solid #d5dadd', side: '#7d868b', size: '17px', place: 'center', lampW: '44px', lampH: '6px', lampR: '3px', lampOn: '#ff2b36', lampOff: '#b9a884' },
+{ w: '104px', h: '104px', gap: '16px', pad: '0', radius: '50%', bg: '#4fb8b0', text: '#0b1f1d', border: '5px solid #ffffff', side: '#2a7d77', size: '17px', place: 'center', lampW: '14px', lampH: '14px', lampR: '50%', lampOn: '#ff6a1f', lampOff: '#2a7d77' },
+{ w: '108px', h: '70px', gap: '6px', pad: '10px 0', radius: '3px', bg: 'linear-gradient(90deg, #a9a9a3, #f4f4f0 18%, #d2d2cc 82%, #96958f)', text: '#1b1a18', border: '1px solid #55544f', side: '#55544f', size: '17px', place: 'space-between', lampW: '10px', lampH: '10px', lampR: '50%', lampOn: '#ff7a1a', lampOff: '#5b1f0c' },
+{ w: '132px', h: '60px', gap: '2px', pad: '0', radius: '0', bg: 'linear-gradient(#4a4a54, #25252b 60%, #1a1a1f)', text: '#f2f2f5', border: '1px solid #8b8e96', side: '#000000', size: '16px', place: 'center', lampW: '36px', lampH: '5px', lampR: '0', lampOn: '#ff2d55', lampOff: '#5a1a28' },
+{ w: '132px', h: '48px', gap: '10px', pad: '0', radius: '2px', bg: 'linear-gradient(#eef1f4, #a9b0b8)', text: '#14181d', border: '1px solid #1b1f24', side: '#1b1f24', size: '20px', place: 'center', lampW: '100px', lampH: '4px', lampR: '0', lampOn: '#1f7dff', lampOff: '#7b838c' }
+];
+const EXTRA = [ // lettering boosts, five-button widths and small-button shapes, one per look
+  { thin: 400, small: "13px", tiny: "12px", w5: "112px", smallRadius: "14px", smallBorder: "3px solid #d5dadd" },
+  { thin: 400, small: "14px", tiny: "13px", w5: "104px", smallRadius: "999px", smallBorder: "3px solid #ffffff" },
+  { thin: 400, small: "13px", tiny: "12px", w5: "108px", smallRadius: "3px", smallBorder: "1px solid #55544f" },
+  { thin: 400, small: "13px", tiny: "12px", w5: "118px", smallRadius: "0", smallBorder: "1px solid #8b8e96" },
+  { thin: 400, small: "18px", tiny: "17px", w5: "112px", smallRadius: "2px", smallBorder: "1px solid #1b1f24" }
+];
+const lookFor = (year) => Math.max(0, Math.min(4, Math.floor(year / 10) - 195)); // 1950s to 1990s
+function wear(n) {
+  const set = (k, v) => document.body.style.setProperty(k, v);
+  for (const [k, v] of Object.entries(LOOKS[n])) set("--" + k, v);
+  for (const [k, v] of Object.entries(KEYS[n])) set("--k-" + k, v);
+  const x = EXTRA[n];
+  set("--thin", x.thin); set("--small", x.small); set("--tiny", x.tiny);
+  set("--k-w5", x.w5); set("--k-smallRadius", x.smallRadius); set("--k-smallBorder", x.smallBorder);
+  document.body.classList.toggle("round-keys", n === 1);
+}
+
+// ---------- Small helpers ----------
+const $ = (id) => document.getElementById(id);
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const pick = (list) => list[Math.floor(Math.random() * list.length)];
+const same = (a, b) => a.toLowerCase() === b.toLowerCase();
+function remember(key, value) { try { localStorage.setItem("radio-" + key, JSON.stringify(value)); } catch {} }
+function recall(key, fallback) { try { return JSON.parse(localStorage.getItem("radio-" + key)) ?? fallback; } catch { return fallback; } }
+function say(text) { $("message").textContent = text; }
+
+// ---------- Reading the songs ----------
+function readCsv(text) {
+  const rows = []; let row = [], cell = "", quoted = false;
+  text = text.replace(/^\uFEFF/, "");
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (quoted) {
+      if (c === '"' && text[i + 1] === '"') { cell += '"'; i++; }
+      else if (c === '"') quoted = false;
+      else cell += c;
+    } else if (c === '"') quoted = true;
+    else if (c === ",") { row.push(cell); cell = ""; }
+    else if (c === "\n" || c === "\r") {
+      if (c === "\r" && text[i + 1] === "\n") i++;
+      row.push(cell); rows.push(row); row = []; cell = "";
+    } else cell += c;
+  }
+  if (cell || row.length) { row.push(cell); rows.push(row); }
+  return rows;
+}
+const COLUMNS = { link: /link|url/i, artist: /artist|band/i, title: /title|song|track/i, year: /year|date/i, country: /country|region/i, genre: /genre|style/i, night: /night|theme/i, note: /note/i, level: /level|loudness/i };
+function rowsToSongs(rows) {
+  const head = rows.findIndex((r) => r.some((c) => COLUMNS.link.test(c)) && r.some((c) => COLUMNS.artist.test(c)));
+  if (head < 0) throw new Error("no headings");
+  const at = {};
+  for (const [name, test] of Object.entries(COLUMNS)) at[name] = rows[head].findIndex((c) => test.test(c));
+  return rows.slice(head + 1).map((r) => Object.fromEntries(Object.keys(COLUMNS).map((n) => [n, (r[at[n]] || "").trim()])));
+}
+const SAME_PLACE = { "us": "USA", "u.s.": "USA", "u.s.a.": "USA", "united states": "USA", "united states of america": "USA", "new zealand": "NZ", "united kingdom": "UK", "great britain": "UK" };
+function tidy(raw) {
+  const id = ((raw.link || "").match(/(?:v=|youtu\.be\/|shorts\/|embed\/|live\/)([\w-]{11})/) || [])[1];
+  if (!id) return null;
+  const year = Number(((raw.year || "").match(/\d{4}/) || [])[0]) || null;
+  const split = (t) => (t || "").split(/[,;\/]/).map((x) => x.trim()).filter(Boolean);
+  return {
+    id, year, artist: raw.artist || "", title: raw.title || "", note: raw.note || "", level: readLevel(raw.level),
+    genre: split(raw.genre), decade: year ? [Math.floor(year / 10) * 10 + "s"] : [],
+    region: split(raw.country).map((c) => SAME_PLACE[c.toLowerCase()] || c), night: split(raw.night)
+  };
+}
+// Level: "Quiet" or "Loud", or a number of steps such as 2 or -3 (about 1 decibel each).
+function readLevel(text) {
+  text = (text || "").trim().replace(/[\u2212\u2013]/, "-");
+  const n = parseFloat(text);
+  if (!isNaN(n)) return clamp(n, -12, 4);
+  return /quiet|soft/i.test(text) ? 4 : /loud/i.test(text) ? -5 : 0;
+}
+const nameOf = (s) => [s.artist, s.title].filter(Boolean).join(" - ") || "Untitled";
+const fullName = (s) => nameOf(s) + (s.year ? " (" + s.year + ")" : "");
+
+function sheetAddress(link) {
+  link = link.trim();
+  if (/\/pubhtml/.test(link)) return link.replace(/\/pubhtml.*/, "/pub?output=csv");
+  const edit = link.match(/\/spreadsheets\/d\/(?!e\/)([\w-]+)/);
+  if (edit) return "https://docs.google.com/spreadsheets/d/" + edit[1] + "/gviz/tq?tqx=out:csv&headers=1";
+  return link;
+}
+async function loadSongs() {
+  if (SONG_SHEET_LINK.trim()) {
+    try {
+      const reply = await fetch(sheetAddress(SONG_SHEET_LINK));
+      if (!reply.ok) throw new Error("status " + reply.status);
+      const songs = rowsToSongs(readCsv(await reply.text())).map(tidy).filter(Boolean);
+      if (songs.length) return songs;
+      throw new Error("no songs");
+    } catch (e) {
+      console.warn("Song sheet problem:", e);
+      say("The song sheet couldn't be read, so the backup songs are playing. Check that it's published as CSV.");
+    }
+  }
+  return BACKUP_SONGS.map(tidy).filter(Boolean);
+}
+
+// ---------- The radio's memory ----------
+let songs = [], current = null, noSignal = false;
+let player = null, ready = false, started = false, playing = false, wantPlay = false;
+let mode = "genre", resume = false;
+const setting = { genre: 0, decade: 0, region: 0, night: 0 };
+const lists = { genre: ["All"], decade: ["All"], region: ["All"], night: ["All"] };
+const played = new Set(), broken = new Set(), recent = [];
+let favourites = recall("favourites", []);
+const LOUDEST = 11; // one louder
+let volume = clamp(Number(recall("volume", 7)) || 0, 0, LOUDEST);
+let staticOn = recall("static", true);
+const MODES = { genre: "GENRE", decade: "DECADE", region: "REGION", night: "NIGHTS" };
+const ANY = { genre: "Any genre", decade: "Any decade", region: "Any region", night: "" };
+
+function buildLists() {
+  for (const k of Object.keys(lists)) {
+    const found = [];
+    for (const s of songs) for (const v of s[k]) if (!found.some((f) => same(f, v))) found.push(v);
+    lists[k] = ["All", ...found.sort((a, b) => a.localeCompare(b, undefined, { numeric: true }))];
+  }
+}
+const caps = (v) => /^\d+s$/.test(v) ? v : v.toUpperCase();
+const chosen = (k) => setting[k] ? lists[k][setting[k]] : null;
+const fits = (s, k) => !chosen(k) || s[k].some((v) => same(v, chosen(k)));
+const matches = (s) => !broken.has(s) && Object.keys(lists).every((k) => fits(s, k));
+const clearSettingsAgainst = (s) => { for (const k of Object.keys(lists)) if (!fits(s, k)) setting[k] = 0; };
+
+function chooseNext() {
+  const all = songs.filter(matches);
+  if (!all.length) return null;
+  let fresh = all.filter((s) => !played.has(s));
+  if (!fresh.length) { all.forEach((s) => played.delete(s)); fresh = all; }
+  const others = fresh.filter((s) => s !== current);
+  return pick(others.length ? others : fresh);
+}
+function nearestSong() {
+  const want = chosen("decade") ? parseInt(chosen("decade"), 10) : null;
+  let best = null, bestScore = -Infinity;
+  for (const s of songs) {
+    if (broken.has(s)) continue;
+    let score = Object.keys(lists).filter((k) => chosen(k) && fits(s, k)).length * 100;
+    if (want) score -= s.year ? Math.abs(s.year - want - 5) / 10 : 20;
+    if (score > bestScore) { best = s; bestScore = score; }
+  }
+  return best;
+}
+
+// ---------- Loudness ----------
+// YouTube can't go above 100%, so normal songs only drop back to make room
+// when the sheet has at least one song that needs turning up.
+let headroom = 1;
+function setPlayerVolume() {
+  if (!ready) return;
+  const level = current ? current.level : 0;
+  player.setVolume(Math.round(clamp(volume / LOUDEST * headroom * 10 ** (level / 20), 0, 1) * 100));
+}
+
+// ---------- Playing ----------
+function tuneTo(song, play) {
+  const waiting = wantPlay;
+  if (song) resume = false;
+  current = song; noSignal = !song;
+  wantPlay = !!song && play;
+  if (song) {
+    played.add(song);
+    if (song.year) wear(lookFor(song.year));
+    setPlayerVolume();
+    if (ready) play ? player.loadVideoById(song.id) : player.cueVideoById(song.id);
+  } else {
+    if (chosen("decade")) wear(lookFor(parseInt(chosen("decade"), 10)));
+    resume = resume || playing || waiting;
+    if (ready) player.pauseVideo();
+  }
+  draw();
+}
+const nextSong = (play = started) => tuneTo(chooseNext(), play);
+function settle() { // after the dial or a button changes a setting
+  if (current && !noSignal && matches(current)) return draw();
+  nextSong(started && (playing || wantPlay || resume));
+}
+function playSong(song) { clearSettingsAgainst(song); warmUp(); tuneTo(song, true); }
+function warmUp() {
+  if (started) return;
+  started = true;
+  $("glass").classList.remove("off");
+  $("glass").classList.add("warming");
+}
+function addRecent(song) {
+  if (recent[0] === song) return;
+  recent.unshift(song); recent.length = Math.min(recent.length, 10);
+  drawList("recent", recent);
+}
+
+window.onYouTubeIframeAPIReady = () => {
+  player = new YT.Player("player", {
+    width: "356", height: "200", playerVars: { playsinline: 1, rel: 0 },
+    events: {
+      onReady: () => {
+        ready = true;
+        setPlayerVolume();
+        if (current) wantPlay ? player.loadVideoById(current.id) : player.cueVideoById(current.id);
+        draw();
+      },
+      onStateChange: (e) => {
+        if (e.data === YT.PlayerState.PLAYING) {
+          if (noSignal) return player.pauseVideo();
+          playing = true; wantPlay = false; warmUp(); setPlayerVolume();
+          if (current) addRecent(current);
+        }
+        if (e.data === YT.PlayerState.PAUSED || e.data === YT.PlayerState.CUED) playing = false;
+        if (e.data === YT.PlayerState.ENDED) { playing = false; nextSong(true); }
+        draw();
+      },
+      onError: (e) => {
+        if (e.data === 153) { playing = wantPlay = false; say("YouTube only plays once this page is online. Put it on Netlify and open it from there."); return draw(); }
+        if (!current) return;
+        broken.add(current);
+        const missed = nameOf(current);
+        nextSong(started);
+        say(missed + " isn't available on YouTube, so it was skipped.");
+      }
+    }
+  });
+};
+
+// ---------- Static ----------
+let audio = null, noise = null;
+function wakeAudio() {
+  if (audio || !staticOn) return;
+  const Audio = window.AudioContext || window.webkitAudioContext;
+  if (!Audio) return;
+  audio = new Audio();
+  noise = audio.createBuffer(1, audio.sampleRate, audio.sampleRate);
+  const d = noise.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (Math.random() < .02 ? 1 : .35);
+}
+function crackle(seconds) {
+  if (!staticOn || !started) return;
+  wakeAudio();
+  if (!audio) return;
+  audio.resume();
+  const source = audio.createBufferSource(), band = audio.createBiquadFilter(), gain = audio.createGain(), t = audio.currentTime;
+  source.buffer = noise; band.type = "bandpass"; band.frequency.value = 900 + Math.random() * 1800; band.Q.value = .7;
+  gain.gain.setValueAtTime(.12 * volume / LOUDEST, t);
+  gain.gain.linearRampToValueAtTime(0, t + seconds);
+  source.connect(band).connect(gain).connect(audio.destination);
+  source.start(t, Math.random() * .5, seconds);
+}
+
+// ---------- Knobs you can drag ----------
+function makeKnob(box, { count, get, set, done }) {
+  const knob = box.querySelector(".knob"), angleFor = (i) => count() < 2 ? -135 : -135 + i * 270 / (count() - 1);
+  let turning = null;
+  const pointerAngle = (e) => {
+    const r = knob.getBoundingClientRect();
+    return Math.atan2(e.clientY - r.top - r.height / 2, e.clientX - r.left - r.width / 2) * 180 / Math.PI;
+  };
+  knob.addEventListener("pointerdown", (e) => {
+    e.preventDefault(); knob.focus({ preventScroll: true });
+    knob.setPointerCapture(e.pointerId);
+    turning = { last: pointerAngle(e), angle: angleFor(get()) };
+  });
+  knob.addEventListener("pointermove", (e) => {
+    if (!turning) return;
+    const a = pointerAngle(e);
+    let step = a - turning.last;
+    if (step > 180) step -= 360; if (step < -180) step += 360;
+    turning.last = a;
+    turning.angle = clamp(turning.angle + step, -135, 135);
+    const i = Math.round((turning.angle + 135) / 270 * (count() - 1));
+    if (i !== get()) set(i);
+    show();
+  });
+  const stop = () => { if (turning) { turning = null; show(); done && done(); } };
+  knob.addEventListener("pointerup", stop);
+  knob.addEventListener("pointercancel", stop);
+  knob.addEventListener("keydown", (e) => {
+    const go = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.key];
+    const to = go ? clamp(get() + go, 0, count() - 1) : e.key === "Home" ? 0 : e.key === "End" ? count() - 1 : null;
+    if (to === null) return;
+    e.preventDefault();
+    if (to !== get()) { set(to); show(); done && done(); }
+  });
+  let tickCount = -1;
+  function show() {
+    if (tickCount !== count()) {
+      tickCount = count();
+      box.querySelectorAll(".tick").forEach((t) => t.remove());
+      for (let i = 0; i < tickCount; i++) {
+        const t = document.createElement("div");
+        t.className = "tick"; t.style.transform = "rotate(" + angleFor(i) + "deg)";
+        box.prepend(t);
+      }
+    }
+    // Ticks are added in front of each other, so they run last to first.
+    [...box.querySelectorAll(".tick")].reverse().forEach((t, i) => t.classList.toggle("on", box.id === "vol" ? i <= get() : i === get()));
+    knob.firstChild.style.transform = "rotate(" + (turning ? turning.angle : angleFor(get())) + "deg)";
+    knob.setAttribute("aria-valuemin", 0);
+    knob.setAttribute("aria-valuemax", Math.max(0, count() - 1));
+    knob.setAttribute("aria-valuenow", get());
+  }
+  return { show, busy: () => !!turning };
+}
+let settleTimer = 0;
+const settleSoon = () => { clearTimeout(settleTimer); settleTimer = setTimeout(settle, 450); };
+const tuner = makeKnob($("tune"), {
+  count: () => lists[mode].length, get: () => setting[mode],
+  set: (i) => { setting[mode] = i; clearTimeout(settleTimer); crackle(.22); drawDisplay(); },
+  done: settleSoon
+});
+const volumeKnob = makeKnob($("vol"), { count: () => LOUDEST + 1, get: () => volume, set: setVolume });
+function setVolume(v) {
+  volume = clamp(v, 0, LOUDEST); remember("volume", volume);
+  setPlayerVolume();
+  $("volNumber").textContent = volume; volumeKnob.show();
+}
+function turn(step) {
+  const n = lists[mode].length;
+  setting[mode] = (setting[mode] + step + n) % n;
+  crackle(.3); drawDisplay(); tuner.show(); settleSoon();
+}
+
+// ---------- Backdrops ----------
+const between = (a, b) => a + Math.random() * (b - a);
+const SCENES = {
+  rain: () => Array.from({ length: 90 }, () => { const t = between(.9, 2); return `<i style="left:${between(0, 100)}%;top:${between(0, 95)}%;height:${between(24, 74)}px;opacity:${between(.25, .75)};animation-duration:${t}s;animation-delay:-${between(0, t)}s"></i>`; }).join(""),
+  stars: () => Array.from({ length: 110 }, () => { const w = between(1, 3); return `<i style="left:${between(0, 100)}%;top:${between(0, 100)}%;width:${w}px;height:${w}px;animation-duration:${between(1.5, 5)}s;animation-delay:-${between(0, 5)}s"></i>`; }).join("") + '<i class="moon"></i>',
+  hills: () => '<svg viewBox="0 0 1200 600" preserveAspectRatio="none"><path fill="#5b3557" d="M0 190 160 90 300 170 470 60 640 180 820 80 980 170 1110 70 1200 130V600H0Z"/><path fill="#352a45" d="M0 290C150 200 280 230 420 290S720 210 880 270 1100 220 1200 260V600H0Z"/><path fill="#161c22" d="M0 400C200 320 380 360 600 400S980 330 1200 390V600H0Z"/></svg>'
+};
+function drawBackdrop() {
+  const night = (chosen("night") || "").toLowerCase();
+  const word = night && Object.keys(BACKDROPS).find((w) => night.includes(w.toLowerCase()));
+  const scene = word && SCENES[BACKDROPS[word]] ? BACKDROPS[word] : null, box = $("backdrop");
+  if (scene && !box.querySelector("." + scene)) {
+    const d = document.createElement("div");
+    d.className = scene; d.innerHTML = SCENES[scene](); // fixed artwork only, never text from the sheet
+    box.append(d); d.offsetWidth;
+  }
+  for (const d of box.children) d.classList.toggle("on", d.classList.contains(scene));
+}
+
+// ---------- Drawing ----------
+function drawDisplay() {
+  const list = lists[mode], n = list.length, i = setting[mode];
+  const room = $("scale").clientWidth < 420 ? 5 : 8, view = Math.min(n, room);
+  const first = clamp(i - Math.floor(view / 2), 0, n - view);
+  const box = $("scale"), parts = [Object.assign(document.createElement("div"), { className: "rule" })];
+  for (let k = first; k < first + view; k++) {
+    const m = document.createElement("div");
+    m.className = "mark" + (k === i ? " on" : "");
+    m.textContent = caps(list[k]);
+    m.style.left = (k - first + .5) / view * 100 + "%";
+    m.style.top = (k - first) % 2 ? "62px" : "12px";
+    m.style.maxWidth = 100 / view * ((k === first || k === first + view - 1) ? 1.12 : 1.9) + "%";
+    parts.push(m);
+  }
+  const old = box.querySelector(".needle"), needle = old || Object.assign(document.createElement("div"), { className: "needle" });
+  box.replaceChildren(...parts, needle);
+  needle.style.left = (i - first + .5) / view * 100 + "%";
+  $("mode").textContent = MODES[mode];
+  drawBackdrop();
+  $("tune").querySelector(".knob").setAttribute("aria-valuetext", MODES[mode].toLowerCase() + ": " + list[i]);
+  $("summary").textContent = ["night", "genre", "decade", "region"].map((k) => chosen(k) || (chosen("night") ? "" : ANY[k])).filter(Boolean).map(caps).join(" · ");
+}
+function draw() {
+  drawDisplay(); tuner.show();
+  document.querySelectorAll(".key[data-mode]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.mode === mode));
+  const near = noSignal ? nearestSong() : null;
+  const artist = noSignal || !current ? "" : current.artist;
+  const title = noSignal ? "NO SIGNAL" : current ? (current.title || "Untitled") + (current.year ? " (" + current.year + ")" : "") : "No songs yet";
+  if ($("title").textContent !== title || $("artist").textContent !== artist) {
+    $("artist").textContent = artist; $("title").textContent = title;
+    $("spoken").textContent = [artist, title].filter(Boolean).join(", ");
+  }
+  $("nearest").hidden = !near;
+  if (near) $("nearest").textContent = "Nearest: " + fullName(near);
+  $("note").textContent = !noSignal && current ? current.note : "";
+  $("play").disabled = !ready || noSignal || !current;
+  $("play").textContent = playing || wantPlay ? "PAUSE" : started ? "PLAY" : "START LISTENING";
+  $("skip").disabled = !ready || noSignal || !current;
+  $("fav").disabled = $("share").disabled = noSignal || !current;
+  const liked = !!current && favourites.includes(current.id);
+  $("fav").textContent = (liked ? "♥" : "♡") + " FAVOURITE";
+  $("fav").setAttribute("aria-pressed", liked);
+  $("static").textContent = "STATIC " + (staticOn ? "ON" : "OFF");
+  fitTitle();
+}
+function drawList(which, items) {
+  $(which + "Box").hidden = !items.length;
+  $(which + "List").replaceChildren(...items.map((s) => {
+    const li = document.createElement("li"), b = document.createElement("button");
+    b.type = "button"; b.textContent = fullName(s); b.onclick = () => playSong(s);
+    li.append(b);
+    if (which === "fav") {
+      const x = document.createElement("button");
+      x.type = "button"; x.className = "remove"; x.textContent = "✕"; x.setAttribute("aria-label", "Remove " + nameOf(s));
+      x.onclick = () => toggleFavourite(s.id); li.append(x);
+    }
+    return li;
+  }));
+}
+const drawFavourites = () => drawList("fav", favourites.map((id) => songs.find((s) => s.id === id)).filter(Boolean));
+function toggleFavourite(id) {
+  favourites = favourites.includes(id) ? favourites.filter((f) => f !== id) : [id, ...favourites];
+  remember("favourites", favourites); drawFavourites(); draw();
+}
+
+// Long names glide across the display and back, each row on its own.
+const glides = { artist: {}, title: {} };
+function fitTitle() {
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  for (const [row, g] of Object.entries(glides)) {
+    const box = $(row + "Box"), text = $(row), over = text.offsetWidth - box.clientWidth, key = text.textContent + over + still;
+    if (key === g.key) continue;
+    g.key = key; if (g.move) g.move.cancel(); g.move = null;
+    box.style.overflowX = still ? "auto" : "hidden";
+    if (over <= 1 || still) continue;
+    const a = "translateX(0)", b = "translateX(" + -over + "px)";
+    g.move = text.animate([{ transform: a }, { transform: a, offset: .15 }, { transform: b, offset: .85 }, { transform: b }], { duration: 3000 + over * 25, iterations: Infinity, direction: "alternate" });
+  }
+}
+addEventListener("resize", () => { drawDisplay(); fitTitle(); });
+document.fonts && document.fonts.addEventListener && document.fonts.addEventListener("loadingdone", fitTitle);
+
+// ---------- Buttons ----------
+function makeKeys() {
+  const names = ["genre", "decade", "region"].concat(lists.night.length > 1 ? ["night"] : [], ["random"]);
+  $("keys").classList.toggle("five", names.length === 5);
+  $("keys").replaceChildren(...names.map((k) => {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "key" + (k === "random" ? " random" : "");
+    if (k === "random") b.onclick = surprise;
+    else {
+      b.dataset.mode = k; b.append(document.createElement("i"));
+      b.onclick = () => { mode = k; draw(); };
+    }
+    b.append(k === "random" ? "RANDOM" : MODES[k]);
+    return b;
+  }));
+}
+function surprise() { // picks a real song first, so it never lands on silence
+  const all = songs.filter((s) => !broken.has(s) && s !== current);
+  const song = pick(all.length ? all : songs);
+  if (!song) return;
+  for (const k of ["genre", "decade", "region"]) {
+    const v = song[k].length ? pick(song[k]) : null;
+    setting[k] = v ? lists[k].findIndex((x) => same(x, v)) : 0;
+  }
+  setting.night = 0;
+  clearTimeout(settleTimer); crackle(.5);
+  tuneTo(song, started);
+}
+$("left").onclick = () => turn(-1);
+$("right").onclick = () => turn(1);
+$("quieter").onclick = () => setVolume(volume - 1);
+$("louder").onclick = () => setVolume(volume + 1);
+$("skip").onclick = () => { crackle(.4); nextSong(); };
+$("nearest").onclick = () => playSong(nearestSong());
+$("play").onclick = () => {
+  if (playing || wantPlay) { wantPlay = false; player.pauseVideo(); playing = false; }
+  else { warmUp(); crackle(.8); wantPlay = true; player.playVideo(); }
+  draw();
+};
+$("fav").onclick = () => toggleFavourite(current.id);
+$("static").onclick = () => { staticOn = !staticOn; remember("static", staticOn); draw(); if (staticOn) crackle(.4); };
+$("share").onclick = async () => {
+  const link = location.origin + location.pathname + "?song=" + current.id;
+  if (navigator.share && matchMedia("(pointer: coarse)").matches) {
+    try { await navigator.share({ title: STATION_NAME, text: fullName(current), url: link }); return; } catch (e) { if (e.name === "AbortError") return; }
+  }
+  try { await navigator.clipboard.writeText(link); say("Link copied. It opens the radio on this song."); }
+  catch { say("Copy this link: " + link); }
+};
+
+// ---------- Switching on ----------
+(async () => {
+  document.title = $("name").textContent = STATION_NAME;
+  wear(1); setVolume(volume);
+  // iPhones and iPads don't let web pages change the volume.
+  if (/iP(hone|ad|od)/.test(navigator.userAgent) || (/Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1)) $("volume").textContent = "USE YOUR DEVICE'S VOLUME BUTTONS";
+  songs = await loadSongs();
+  if (songs.some((s) => s.level > 0)) headroom = .62;
+  buildLists(); makeKeys(); drawFavourites();
+  const asked = songs.find((s) => s.id === new URLSearchParams(location.search).get("song"));
+  tuneTo(asked || chooseNext(), false);
+  const api = document.createElement("script");
+  api.src = "https://www.youtube.com/iframe_api";
+  api.onerror = () => say("YouTube couldn't be reached. Check your connection or ad blocker, then reload.");
+  document.head.append(api);
+})();
+</script>
+</body>
+</html>
