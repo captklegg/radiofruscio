@@ -182,6 +182,8 @@ h2 { margin: 12px 0 0; font-size: 18px; letter-spacing: 3px; }
       <div class="summary" id="summary"></div>
     </div>
     <div class="sr" aria-live="polite" id="spoken"></div>
+    <!-- Read by the Web Scrobbler browser extension (its "Hyperpipe" connector). Keep these names as they are. -->
+    <div class="sr" id="statusbar" aria-hidden="true"><i id="btn-play-pause" class="bi-play">-</i><div class="statusbar-progress-container"><span id="played">0:00</span><span id="length">0:00</span></div></div>
 
     <div class="keys" id="keys"></div>
 
@@ -463,6 +465,32 @@ window.onYouTubeIframeAPIReady = () => {
   });
 };
 
+// ---------- Telling the browser and Web Scrobbler what's on ----------
+const clock = (t) => Math.floor(t / 60) + ":" + String(Math.floor(t % 60)).padStart(2, "0");
+let announced = null;
+function announce() {
+  const song = noSignal ? null : current;
+  if (song !== announced) { announced = null; $("played").textContent = $("length").textContent = "0:00"; }
+  if (playing && song && ready && player.getDuration) {
+    $("played").textContent = clock(player.getCurrentTime() || 0);
+    $("length").textContent = clock(player.getDuration() || 0);
+  }
+  if ("mediaSession" in navigator) {
+    // The song is only announced once it's playing and its length is known.
+    if (!announced) navigator.mediaSession.metadata = null;
+    if (playing && song && song !== announced && song.artist && song.title && $("length").textContent !== "0:00") {
+      announced = song;
+      navigator.mediaSession.metadata = new MediaMetadata({
+        title: song.title, artist: song.artist,
+        artwork: [{ src: "https://i.ytimg.com/vi/" + song.id + "/hqdefault.jpg", sizes: "480x360", type: "image/jpeg" }]
+      });
+    }
+    navigator.mediaSession.playbackState = !announced ? "none" : playing ? "playing" : "paused";
+  }
+  $("btn-play-pause").className = playing && announced ? "bi-pause" : "bi-play";
+}
+setInterval(() => { if (playing) announce(); }, 1000);
+
 // ---------- Static ----------
 let audio = null, noise = null;
 function wakeAudio() {
@@ -624,7 +652,7 @@ function draw() {
   $("fav").textContent = (liked ? "♥" : "♡") + " FAVOURITE";
   $("fav").setAttribute("aria-pressed", liked);
   $("static").textContent = "STATIC " + (staticOn ? "ON" : "OFF");
-  fitTitle();
+  fitTitle(); announce();
 }
 function drawList(which, items) {
   $(which + "Box").hidden = !items.length;
