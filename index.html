@@ -6,7 +6,7 @@
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>Radio Fruscio</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='2' y='8' width='28' height='20' rx='4' fill='%238a5a2e'/%3E%3Ccircle cx='11' cy='18' r='6' fill='%23ffe9b0'/%3E%3Cpath d='M20 14h6M20 18h6M20 22h6' stroke='%23ffe9b0' stroke-width='2'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Audiowide&family=Josefin+Sans:wght@400;600&family=Jost:wght@400;600&family=Righteous&family=VT323&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Audiowide&family=Josefin+Sans:wght@400;600&family=Jost:wght@400;600&family=Righteous&family=Varela+Round&family=VT323&display=swap">
 
 <script>
 // =====================================================================
@@ -207,23 +207,26 @@ const LOOKS = [
 { name: '1960s', font: "'Josefin Sans', 'Century Gothic', sans-serif", page: '#2b2320', cabinet: '#2f9c95', cabRadius: '34px', face: '#f3e9cf', faceRadius: '18px', facePad: '18px 14px 24px', faceText: '#2b2320', glass: '#fffaf0', glassRadius: '999px / 60px', glow: '#c9b98f', ink: '#1f4f4b', on: '#8f2405', needle: '#e8541e', trim: '#c9ced1', button: '#4fb8b0', buttonText: '#0b1f1d', buttonRadius: '24px', knob: 'radial-gradient(circle, #f4f6f7 0 45%, #2f9c95 47% 56%, #dfe3e5 58%)', knobEdge: '#aab0b4', pointer: '#b83a0e' },
 { name: '1970s', font: 'Jost, Futura, sans-serif', page: '#241a12', cabinet: 'repeating-linear-gradient(177deg, #5c3317 0 7px, #4a2710 7px 11px, #6b3d1c 11px 19px)', cabRadius: '14px', face: 'repeating-linear-gradient(0deg, #cfcec8 0 1px, #bdbcb5 1px 3px)', faceRadius: '4px', facePad: '18px 14px 24px', faceText: '#1b1a18', glass: '#07100f', glassRadius: '4px', glow: '#1f8a7a80', ink: '#cfe8dc', on: '#ffd58f', needle: '#ff5a1f', trim: '#8d8c86', button: 'linear-gradient(#f2f2ee, #a9a9a3)', buttonText: '#1b1a18', buttonRadius: '3px', knob: 'linear-gradient(145deg, #eeeeea, #b4b4ae)', knobEdge: '#6d6c67', pointer: '#c2410c' },
 { name: '1980s', font: "'Audiowide', 'Arial Black', sans-serif", page: '#1a0f2e', cabinet: 'linear-gradient(135deg, #c9ccd1, #777b83 50%, #b9bcc2)', cabRadius: '18px', face: 'linear-gradient(#26262c, #101014)', facePad: '18px 14px 24px', faceRadius: '8px', faceText: '#f2f2f5', glass: '#140306', glassRadius: '4px', glow: '#ff2d5580', ink: '#ff9aae', on: '#ffe14d', needle: '#35e0ff', trim: '#d5d8de', button: 'linear-gradient(#e8eaee, #9ea2aa)', buttonText: '#141418', buttonRadius: '4px', knob: 'radial-gradient(circle, #3a3a42 0 55%, #101014 57% 66%, #c9ccd1 68%)', knobEdge: '#55585f', pointer: '#ff2d55' },
-{ name: '1990s', font: "'VT323', 'Courier New', monospace", page: '#0f1216', cabinet: 'linear-gradient(135deg, #6b727b, #3a3f46 50%, #596069)', cabRadius: '48px 48px 72px 72px', face: 'linear-gradient(#4a5058, #33383f)', facePad: '22px 14px 30px', faceRadius: '31px 31px 55px 55px', faceText: '#eef2f6', glass: 'linear-gradient(#0f3f9e, #0a2a70)', glassRadius: '14px', glow: '#4da3ff', ink: '#dcecff', on: '#ffffff', needle: '#ffffff', trim: '#c3c9d0', button: 'linear-gradient(#eef1f4, #a9b0b8)', buttonText: '#14181d', buttonRadius: '999px', knob: 'linear-gradient(145deg, #f1f4f7, #9aa2ab)', knobEdge: '#22262b', pointer: '#1f6fe0' }
+{ name: '1990s', font: "'VT323', 'Courier New', monospace", page: '#08090b', cabinet: 'linear-gradient(135deg, #454a51, #1c1f23 50%, #383d43)', cabRadius: '48px 48px 72px 72px', face: 'linear-gradient(#2b2f34, #17191c)', facePad: '22px 14px 30px', faceRadius: '31px 31px 55px 55px', faceText: '#eef2f6', glass: 'linear-gradient(#0f3f9e, #0a2a70)', glassRadius: '14px', glow: '#4da3ff', ink: '#dcecff', on: '#ffffff', needle: '#ffffff', trim: '#a9b0b8', button: 'linear-gradient(#eef1f4, #a9b0b8)', buttonText: '#14181d', buttonRadius: '999px', knob: 'linear-gradient(145deg, #f1f4f7, #9aa2ab)', knobEdge: '#0c0e10', pointer: '#1f6fe0' },
+{ name: '2000s', font: "'Varela Round', 'Trebuchet MS', sans-serif", page: '#1d2a33', cabinet: 'linear-gradient(135deg, #ffffff, #c9d3d9 48%, #f6fafb 70%, #d5dee3)', cabRadius: '38px', face: 'linear-gradient(#ffffff, #dde5ea)', facePad: '20px 14px 26px', faceRadius: '22px', faceText: '#1d2f3b', glass: 'linear-gradient(#eef9ff, #b5d9ec)', glassRadius: '18px', glow: '#7fb6d1', ink: '#0d2b3e', on: '#39620a', needle: '#4f8a00', trim: '#b9c5cc', button: '', buttonText: '', buttonRadius: '', knob: 'radial-gradient(circle at 50% 28%, #ffffff 0 34%, #e6edf1 52%, #c3ced5 78%, #f3f7f9 80%)', knobEdge: '#aab7bf', pointer: '#5f9e00' }
 ];
 const KEYS = [
 { w: '122px', h: '64px', gap: '12px', pad: '0', radius: '18px', bg: 'linear-gradient(#fffaf0, #e3d3ae)', text: '#3a1c14', border: '5px solid #d5dadd', side: '#7d868b', size: '17px', place: 'center', lampW: '44px', lampH: '6px', lampR: '3px', lampOn: '#ff2b36', lampOff: '#b9a884' },
 { w: '104px', h: '104px', gap: '16px', pad: '0', radius: '50%', bg: '#4fb8b0', text: '#0b1f1d', border: '5px solid #ffffff', side: '#2a7d77', size: '17px', place: 'center', lampW: '14px', lampH: '14px', lampR: '50%', lampOn: '#ff6a1f', lampOff: '#2a7d77' },
 { w: '108px', h: '70px', gap: '6px', pad: '10px 0', radius: '3px', bg: 'linear-gradient(90deg, #a9a9a3, #f4f4f0 18%, #d2d2cc 82%, #96958f)', text: '#1b1a18', border: '1px solid #55544f', side: '#55544f', size: '17px', place: 'space-between', lampW: '10px', lampH: '10px', lampR: '50%', lampOn: '#ff7a1a', lampOff: '#5b1f0c' },
 { w: '132px', h: '60px', gap: '2px', pad: '0', radius: '0', bg: 'linear-gradient(#4a4a54, #25252b 60%, #1a1a1f)', text: '#f2f2f5', border: '1px solid #8b8e96', side: '#000000', size: '16px', place: 'center', lampW: '36px', lampH: '5px', lampR: '0', lampOn: '#ff2d55', lampOff: '#5a1a28' },
-{ w: '132px', h: '48px', gap: '10px', pad: '0', radius: '2px', bg: 'linear-gradient(#eef1f4, #a9b0b8)', text: '#14181d', border: '1px solid #1b1f24', side: '#1b1f24', size: '20px', place: 'center', lampW: '100px', lampH: '4px', lampR: '0', lampOn: '#1f7dff', lampOff: '#7b838c' }
+{ w: '132px', h: '48px', gap: '10px', pad: '0', radius: '2px', bg: 'linear-gradient(#eef1f4, #a9b0b8)', text: '#14181d', border: '1px solid #0c0e10', side: '#646b74', size: '20px', place: 'center', lampW: '100px', lampH: '4px', lampR: '0', lampOn: '#1f7dff', lampOff: '#7b838c' },
+{ w: '122px', h: '54px', gap: '12px', pad: '0', radius: '999px', bg: 'linear-gradient(#d3f2ff, #74cdf2 47%, #35aee3 52%, #9be4ff)', text: '#062838', border: '1px solid #1c7fab', side: '#8fa3ae', size: '16px', place: 'center', lampW: '34px', lampH: '6px', lampR: '3px', lampOn: '#c8ff2e', lampOff: '#1a6f96' }
 ];
 const EXTRA = [ // lettering boosts, small-button shapes, one per look
   { lampA: "#ff9a2ecc", lampB: "#ffb45a80", thin: 400, small: "13px", tiny: "12px", smallRadius: "14px", smallBorder: "3px solid #d5dadd" },
   { lampA: "#ffa534cc", lampB: "#ffc06a80", thin: 400, small: "14px", tiny: "13px", smallRadius: "999px", smallBorder: "3px solid #ffffff" },
   { lampA: "#ffab4ab3", lampB: "#ff962e59", thin: 400, small: "13px", tiny: "12px", smallRadius: "3px", smallBorder: "1px solid #55544f" },
   { lampA: "#ff3d58b3", lampB: "#ff2d5559", thin: 400, small: "13px", tiny: "12px", smallRadius: "0", smallBorder: "1px solid #8b8e96" },
-  { lampA: "#8cc8ffcc", lampB: "#4da3ff73", thin: 400, small: "18px", tiny: "17px", smallRadius: "2px", smallBorder: "1px solid #1b1f24" }
+  { lampA: "#8cc8ffcc", lampB: "#4da3ff73", thin: 400, small: "18px", tiny: "17px", smallRadius: "2px", smallBorder: "1px solid #1b1f24" },
+  { lampA: "#25b6ffb3", lampB: "#6fd4ff80", thin: 400, small: "13px", tiny: "12px", smallRadius: "999px", smallBorder: "1px solid #1c7fab" }
 ];
-const lookFor = (year) => Math.max(0, Math.min(4, Math.floor(year / 10) - 195)); // 1950s to 1990s
+const lookFor = (year) => Math.max(0, Math.min(5, Math.floor(year / 10) - 195)); // 1950s to 2000s
 function wear(n) {
   const set = (k, v) => document.body.style.setProperty(k, v);
   for (const [k, v] of Object.entries(LOOKS[n])) set("--" + k, v);
@@ -328,7 +331,6 @@ const LOUDEST = 11; // one louder
 let volume = clamp(Number(recall("volume", 7)) || 0, 0, LOUDEST);
 let staticOn = recall("static", true);
 const MODES = { genre: "GENRE", decade: "DECADE", region: "REGION" };
-const ANY = { genre: "Any genre", decade: "Any decade", region: "Any region" };
 
 function buildLists() {
   for (const k of Object.keys(lists)) {
@@ -583,7 +585,7 @@ function drawDisplay() {
   needle.style.left = (i - first + .5) / view * 100 + "%";
   $("mode").textContent = MODES[mode];
   $("tune").querySelector(".knob").setAttribute("aria-valuetext", MODES[mode].toLowerCase() + ": " + list[i]);
-  $("summary").textContent = ["genre", "decade", "region"].map((k) => chosen(k) || ANY[k]).map(caps).join(" · ");
+  $("summary").textContent = i ? "PLAYING " + (mode === "decade" ? "THE " : "") + caps(list[i]) : "PLAYING ALL SONGS";
 }
 function draw() {
   $("glass").classList.toggle("lit", playing && !noSignal);
@@ -647,6 +649,12 @@ addEventListener("resize", () => { drawDisplay(); fitTitle(); });
 document.fonts && document.fonts.addEventListener && document.fonts.addEventListener("loadingdone", fitTitle);
 
 // ---------- Buttons ----------
+// Only one button counts at a time, so changing button starts again from All.
+function chooseBy(k) {
+  if (k === mode) return;
+  for (const other of Object.keys(setting)) setting[other] = 0;
+  mode = k; clearTimeout(settleTimer); crackle(.2); draw(); settleSoon();
+}
 function makeKeys() {
   const names = ["genre", "decade", "region", "random"];
   $("keys").replaceChildren(...names.map((k) => {
@@ -656,7 +664,7 @@ function makeKeys() {
     if (k === "random") b.onclick = surprise;
     else {
       b.dataset.mode = k;
-      b.onclick = () => { mode = k; draw(); };
+      b.onclick = () => chooseBy(k);
     }
     b.append(k === "random" ? "RANDOM" : MODES[k]);
     return b;
@@ -672,10 +680,9 @@ function surprise() { // picks a real song first, so it never lands on silence
   const all = songs.filter((s) => !broken.has(s) && s !== current);
   const song = pick(all.length ? all : songs);
   if (!song) return;
-  for (const k of ["genre", "decade", "region"]) {
-    const v = song[k].length ? pick(song[k]) : null;
-    setting[k] = v ? lists[k].findIndex((x) => same(x, v)) : 0;
-  }
+  for (const k of Object.keys(setting)) setting[k] = 0;
+  const v = song[mode].length ? pick(song[mode]) : null; // the dial moves to match the song
+  if (v) setting[mode] = lists[mode].findIndex((x) => same(x, v));
   flashRandom();
   clearTimeout(settleTimer); crackle(.5);
   tuneTo(song, started);
