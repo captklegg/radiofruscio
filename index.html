@@ -75,10 +75,9 @@ h2 { margin: 12px 0 0; font-size: 18px; letter-spacing: 3px; }
 /* Genre / Decade / Region / Random */
 .keys { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--k-gap); }
 .key { width: var(--k-w); height: var(--k-h); display: flex; flex-direction: column; align-items: center; justify-content: var(--k-place); gap: 8px; padding: var(--k-pad); background: var(--k-bg); color: var(--k-text); border: var(--k-border); border-radius: var(--k-radius); font-size: var(--k-size); font-weight: 600; letter-spacing: 1px; box-shadow: 0 6px 0 var(--k-side); }
-.key i { width: var(--k-lampW); max-width: 80%; height: var(--k-lampH); border-radius: var(--k-lampR); background: var(--k-lampOff); }
+.key i { width: var(--k-lampW); max-width: 80%; height: var(--k-lampH); border-radius: var(--k-lampR); background: var(--k-lampOff); transition: background-color .25s, box-shadow .25s; }
 .key[aria-pressed=true], .key:active { box-shadow: 0 1px 0 var(--k-side); transform: translateY(5px); }
-.key[aria-pressed=true] i { background: var(--k-lampOn); box-shadow: 0 0 8px var(--k-lampOn); }
-.key.random { justify-content: center; }
+.key[aria-pressed=true] i, .key.lit i { background: var(--k-lampOn); box-shadow: 0 0 8px var(--k-lampOn); }
 
 /* Smaller buttons, in the same style */
 .row { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
@@ -88,6 +87,8 @@ h2 { margin: 12px 0 0; font-size: 18px; letter-spacing: 3px; }
 .btn.round { width: 48px; padding: 0; border-radius: 50%; font: 24px/1 Arial, sans-serif; }
 
 /* Small turn buttons either side of the main dial, Play and Skip below */
+.selector { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.selector > div:first-child { font-size: 17px; font-weight: 600; letter-spacing: 3px; }
 .deck { display: flex; align-items: center; justify-content: center; gap: 14px; }
 .btn.turn { width: 74px; min-height: 50px; line-height: 1.25; padding: 0 4px; font-size: calc(var(--small) - 1px); letter-spacing: 1px; }
 .btn.turn svg { display: none; }
@@ -160,10 +161,13 @@ h2 { margin: 12px 0 0; font-size: 18px; letter-spacing: 3px; }
 
     <div class="keys" id="keys"></div>
 
+    <div class="selector">
+      <div>SELECTOR</div>
     <div class="deck">
       <button type="button" class="btn turn" id="left" aria-label="Turn left"><span>TURN<br>LEFT</span><svg viewBox="0 0 12 14" width="14" height="16" aria-hidden="true"><path d="M12 0v14L0 7z" fill="currentColor"/></svg></button>
       <div class="dial" id="tune"><div class="knob" role="slider" tabindex="0" aria-label="Tuning dial"><b></b></div></div>
       <button type="button" class="btn turn" id="right" aria-label="Turn right"><span>TURN<br>RIGHT</span><svg viewBox="0 0 12 14" width="14" height="16" aria-hidden="true"><path d="M0 0v14l12-7z" fill="currentColor"/></svg></button>
+    </div>
     </div>
     <div class="row">
       <button type="button" class="btn main" id="play" disabled>PLAY</button>
@@ -199,11 +203,11 @@ h2 { margin: 12px 0 0; font-size: 18px; letter-spacing: 3px; }
 <script>
 // ---------- How each decade looks ----------
 const LOOKS = [
-{ name: '1950s', font: "'Righteous', 'Trebuchet MS', sans-serif", page: '#1c2326', cabinet: 'repeating-linear-gradient(0deg, #eef1f3 0 5px, #9fa7ac 5px 8px, #d5dadd 8px 13px)', cabRadius: '60px 60px 24px 24px', face: 'linear-gradient(#c4262e, #9c1820)', faceRadius: '44px 44px 12px 12px', facePad: '22px 14px 24px', faceText: '#fff4dc', glass: 'linear-gradient(#fffbea, #f4e6bd)', glassRadius: '40px 40px 14px 14px', glow: '#c9a86a', ink: '#3a1c14', on: '#a3121b', needle: '#c4262e', trim: '#d5dadd', button: 'linear-gradient(#fffaf0, #e3d3ae)', buttonText: '#3a1c14', buttonRadius: '12px', knob: 'radial-gradient(circle, #fffaf0 0 50%, #c9a24b 52% 57%, #e9dcc0 59%)', knobEdge: '#d5dadd', pointer: '#9c1820' },
-{ name: '1960s', font: "'Josefin Sans', 'Century Gothic', sans-serif", page: '#2b2320', cabinet: '#2f9c95', cabRadius: '48px', face: '#f3e9cf', faceRadius: '34px', facePad: '18px 14px 24px', faceText: '#2b2320', glass: '#fffaf0', glassRadius: '999px / 60px', glow: '#c9b98f', ink: '#1f4f4b', on: '#8f2405', needle: '#e8541e', trim: '#c9ced1', button: '#4fb8b0', buttonText: '#0b1f1d', buttonRadius: '24px', knob: 'radial-gradient(circle, #f4f6f7 0 45%, #2f9c95 47% 56%, #dfe3e5 58%)', knobEdge: '#aab0b4', pointer: '#b83a0e' },
+{ name: '1950s', font: "'Righteous', 'Trebuchet MS', sans-serif", page: '#1c2326', cabinet: 'repeating-linear-gradient(0deg, #eef1f3 0 5px, #9fa7ac 5px 8px, #d5dadd 8px 13px)', cabRadius: '44px 44px 18px 18px', face: 'linear-gradient(#c4262e, #9c1820)', faceRadius: '28px 28px 6px 6px', facePad: '22px 14px 24px', faceText: '#fff4dc', glass: 'linear-gradient(#fffbea, #f4e6bd)', glassRadius: '40px 40px 14px 14px', glow: '#c9a86a', ink: '#3a1c14', on: '#a3121b', needle: '#c4262e', trim: '#d5dadd', button: 'linear-gradient(#fffaf0, #e3d3ae)', buttonText: '#3a1c14', buttonRadius: '12px', knob: 'radial-gradient(circle, #fffaf0 0 50%, #c9a24b 52% 57%, #e9dcc0 59%)', knobEdge: '#d5dadd', pointer: '#9c1820' },
+{ name: '1960s', font: "'Josefin Sans', 'Century Gothic', sans-serif", page: '#2b2320', cabinet: '#2f9c95', cabRadius: '34px', face: '#f3e9cf', faceRadius: '18px', facePad: '18px 14px 24px', faceText: '#2b2320', glass: '#fffaf0', glassRadius: '999px / 60px', glow: '#c9b98f', ink: '#1f4f4b', on: '#8f2405', needle: '#e8541e', trim: '#c9ced1', button: '#4fb8b0', buttonText: '#0b1f1d', buttonRadius: '24px', knob: 'radial-gradient(circle, #f4f6f7 0 45%, #2f9c95 47% 56%, #dfe3e5 58%)', knobEdge: '#aab0b4', pointer: '#b83a0e' },
 { name: '1970s', font: 'Jost, Futura, sans-serif', page: '#241a12', cabinet: 'repeating-linear-gradient(177deg, #5c3317 0 7px, #4a2710 7px 11px, #6b3d1c 11px 19px)', cabRadius: '14px', face: 'repeating-linear-gradient(0deg, #cfcec8 0 1px, #bdbcb5 1px 3px)', faceRadius: '4px', facePad: '18px 14px 24px', faceText: '#1b1a18', glass: '#07100f', glassRadius: '4px', glow: '#1f8a7a80', ink: '#cfe8dc', on: '#ffd58f', needle: '#ff5a1f', trim: '#8d8c86', button: 'linear-gradient(#f2f2ee, #a9a9a3)', buttonText: '#1b1a18', buttonRadius: '3px', knob: 'linear-gradient(145deg, #eeeeea, #b4b4ae)', knobEdge: '#6d6c67', pointer: '#c2410c' },
 { name: '1980s', font: "'Audiowide', 'Arial Black', sans-serif", page: '#1a0f2e', cabinet: 'linear-gradient(135deg, #c9ccd1, #777b83 50%, #b9bcc2)', cabRadius: '18px', face: 'linear-gradient(#26262c, #101014)', facePad: '18px 14px 24px', faceRadius: '8px', faceText: '#f2f2f5', glass: '#140306', glassRadius: '4px', glow: '#ff2d5580', ink: '#ff9aae', on: '#ffe14d', needle: '#35e0ff', trim: '#d5d8de', button: 'linear-gradient(#e8eaee, #9ea2aa)', buttonText: '#141418', buttonRadius: '4px', knob: 'radial-gradient(circle, #3a3a42 0 55%, #101014 57% 66%, #c9ccd1 68%)', knobEdge: '#55585f', pointer: '#ff2d55' },
-{ name: '1990s', font: "'VT323', 'Courier New', monospace", page: '#0f1216', cabinet: 'linear-gradient(135deg, #6b727b, #3a3f46 50%, #596069)', cabRadius: '70px 70px 110px 110px', face: 'linear-gradient(#4a5058, #33383f)', facePad: '22px 14px 30px', faceRadius: '50px 50px 90px 90px', faceText: '#eef2f6', glass: 'linear-gradient(#0f3f9e, #0a2a70)', glassRadius: '14px', glow: '#4da3ff', ink: '#dcecff', on: '#ffffff', needle: '#ffffff', trim: '#c3c9d0', button: 'linear-gradient(#eef1f4, #a9b0b8)', buttonText: '#14181d', buttonRadius: '999px', knob: 'linear-gradient(145deg, #f1f4f7, #9aa2ab)', knobEdge: '#22262b', pointer: '#1f6fe0' }
+{ name: '1990s', font: "'VT323', 'Courier New', monospace", page: '#0f1216', cabinet: 'linear-gradient(135deg, #6b727b, #3a3f46 50%, #596069)', cabRadius: '48px 48px 72px 72px', face: 'linear-gradient(#4a5058, #33383f)', facePad: '22px 14px 30px', faceRadius: '31px 31px 55px 55px', faceText: '#eef2f6', glass: 'linear-gradient(#0f3f9e, #0a2a70)', glassRadius: '14px', glow: '#4da3ff', ink: '#dcecff', on: '#ffffff', needle: '#ffffff', trim: '#c3c9d0', button: 'linear-gradient(#eef1f4, #a9b0b8)', buttonText: '#14181d', buttonRadius: '999px', knob: 'linear-gradient(145deg, #f1f4f7, #9aa2ab)', knobEdge: '#22262b', pointer: '#1f6fe0' }
 ];
 const KEYS = [
 { w: '122px', h: '64px', gap: '12px', pad: '0', radius: '18px', bg: 'linear-gradient(#fffaf0, #e3d3ae)', text: '#3a1c14', border: '5px solid #d5dadd', side: '#7d868b', size: '17px', place: 'center', lampW: '44px', lampH: '6px', lampR: '3px', lampOn: '#ff2b36', lampOff: '#b9a884' },
@@ -648,14 +652,21 @@ function makeKeys() {
   $("keys").replaceChildren(...names.map((k) => {
     const b = document.createElement("button");
     b.type = "button"; b.className = "key" + (k === "random" ? " random" : "");
+    b.append(document.createElement("i"));
     if (k === "random") b.onclick = surprise;
     else {
-      b.dataset.mode = k; b.append(document.createElement("i"));
+      b.dataset.mode = k;
       b.onclick = () => { mode = k; draw(); };
     }
     b.append(k === "random" ? "RANDOM" : MODES[k]);
     return b;
   }));
+}
+let flashTimer = 0;
+function flashRandom() { // the light comes on briefly, then goes out
+  const light = document.querySelector(".key.random").classList;
+  light.add("lit"); clearTimeout(flashTimer);
+  flashTimer = setTimeout(() => light.remove("lit"), 600);
 }
 function surprise() { // picks a real song first, so it never lands on silence
   const all = songs.filter((s) => !broken.has(s) && s !== current);
@@ -665,6 +676,7 @@ function surprise() { // picks a real song first, so it never lands on silence
     const v = song[k].length ? pick(song[k]) : null;
     setting[k] = v ? lists[k].findIndex((x) => same(x, v)) : 0;
   }
+  flashRandom();
   clearTimeout(settleTimer); crackle(.5);
   tuneTo(song, started);
 }
