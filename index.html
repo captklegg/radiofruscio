@@ -693,7 +693,7 @@ $("share").onclick = async () => {
 // ---------- Switching on ----------
 (async () => {
   document.title = $("name").textContent = STATION_NAME;
-  wear(1); setVolume(volume);
+  wear(4); setVolume(volume);
   // iPhones and iPads don't let web pages change the volume.
   if (/iP(hone|ad|od)/.test(navigator.userAgent) || (/Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1)) $("volume").textContent = "USE YOUR DEVICE'S VOLUME BUTTONS";
   songs = await loadSongs();
